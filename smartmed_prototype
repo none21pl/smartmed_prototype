@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartMed Tag — نموذج أولي تفاعلي</title>
+<meta name="claude:search" content="نموذج أولي تفاعلي لتطبيق جوال باسم SmartMed Tag يعرض أربع شاشات: مسح كود QR على عبوة الدواء، معلومات الدواء مع التحقق من الأصالة، جدول تذكير بالجرعات، والتواصل مع الصيدلاني. يشبه تطبيقات تذكير الدواء وملفات المريض. بألوان زرقاء هادئة وخطوط كبيرة.">
+<style>
+:root{--bg:#e9eff5;--card:#fff;--ink:#14212e;--muted:#52606d;--pri:#1f6fb2;--onpri:#fff;--ok:#1b7a3a;--okbg:#e3f6e8;--warn:#8a5a00;--warnbg:#fff3e0;--line:#d3e0ec;--soft:#e8f1f9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d141c;--card:#18232f;--ink:#eef3f8;--muted:#a7b6c4;--pri:#5aa9e6;--onpri:#0b1722;--ok:#7ad69a;--okbg:#14301f;--warn:#f0c26b;--warnbg:#3a2c14;--line:#2a3a4b;--soft:#213244}}
+:root[data-theme="dark"]{--bg:#0d141c;--card:#18232f;--ink:#eef3f8;--muted:#a7b6c4;--pri:#5aa9e6;--onpri:#0b1722;--ok:#7ad69a;--okbg:#14301f;--warn:#f0c26b;--warnbg:#3a2c14;--line:#2a3a4b;--soft:#213244}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:17px;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:420px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
+header{background:var(--pri);color:var(--onpri);padding:16px;text-align:center;font-weight:700;font-size:19px}
+main{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px}
+.scr{display:none;flex-direction:column;gap:10px}.scr.on{display:flex}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.6}
+.card b{display:block;color:var(--pri);margin-bottom:2px}
+.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}.warn b{color:var(--warn)}
+.ok{background:var(--okbg);color:var(--ok);border:1px solid var(--ok);border-radius:12px;padding:10px;text-align:center;font-weight:700}
+button{font:inherit;font-weight:700;border:0;border-radius:24px;padding:12px;cursor:pointer;background:var(--pri);color:var(--onpri);width:100%}
+button.alt{background:var(--soft);color:var(--pri);border:1px solid var(--line)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.view{height:190px;border:3px dashed var(--pri);border-radius:18px;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.view svg{width:130px;height:130px;fill:var(--ink)}
+.line{position:absolute;inset-inline:0;height:3px;background:var(--pri);top:10%;animation:sc 1.6s linear infinite}
+@keyframes sc{to{top:88%}}
+.chip{padding:8px;border-radius:18px}.chip.sel{background:var(--pri);color:var(--onpri)}
+.dose{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--line);flex:none}.dot.d{background:var(--ok)}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);position:sticky;bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;color:var(--muted);border-radius:0;font-size:14px;padding:12px 2px}nav button.on{color:var(--pri);box-shadow:inset 0 3px 0 var(--pri)}
+#toast{position:fixed;inset-inline:16px;bottom:84px;background:#14212e;color:#fff;padding:12px;border-radius:12px;display:none;text-align:center;max-width:388px;margin:auto}
+.note{font-size:14px;color:var(--muted);text-align:center}
+</style></head><body>
+<div class="app">
+<header>SmartMed Tag</header>
+<main>
+<section class="scr on" id="s0">
+ <div class="card"><b>الخطوة 1</b>وجّه كاميرا الهاتف نحو كود QR الموجود على عبوة الدواء.</div>
+ <div class="view"><div class="line"></div><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM9 0h2v2H9zM9 3h1v3H9zM11 4h2v2h-2zM8 8h2v2H8zM11 8h3v1h-3zM15 9h2v2h-2zM18 8h3v2h-3zM9 11h2v2H9zM12 11h1v3h-1zM14 13h3v1h-3zM18 12h2v3h-2zM9 15h3v1H9zM13 16h2v2h-2zM16 16h1v4h-1zM19 17h2v3h-2zM9 18h2v3H9z"/></svg></div>
+ <div class="card" id="scanMsg" style="text-align:center">بانتظار المسح</div>
+ <button id="scanBtn">مسح كود QR</button>
+ <p class="note">نموذج أولي: الدواء المعروض مثال توضيحي فقط</p>
+</section>
+<section class="scr" id="s1">
+ <div class="ok">✓ دواء أصلي — تم التحقق من العبوة</div>
+ <div class="row"><button class="alt chip sel" data-l="ar">العربية</button><button class="alt chip" data-l="en">English</button><button class="alt chip" data-l="es">Español</button></div>
+ <div class="card"><b id="t1"></b><span id="v1"></span></div>
+ <div class="card"><b id="t2"></b><span id="v2"></span></div>
+ <div class="card warn"><b id="t3"></b><span id="v3"></span></div>
+ <div class="row"><button id="vid">▶ فيديو الشرح</button><button class="alt" id="aud">🔊 قراءة صوتية</button></div>
+</section>
+<section class="scr" id="s2">
+ <div id="doses"></div>
+ <div class="card" id="refill"></div>
+ <button id="missed" class="alt">محاكاة: نسيان جرعة</button>
+</section>
+<section class="scr" id="s3">
+ <div class="card"><b>رسالة مخصصة من الصيدلاني</b>راقب ضغطك أثناء العلاج، وتجنب الأعشاب المنبهة.</div>
+ <div class="card"><b>متابعة الأعراض الجانبية</b>هل لديك غثيان أو طفح جلدي أو دوخة؟</div>
+ <div class="row"><button class="alt" id="no">لا</button><button id="yes">نعم، أبلغ الصيدلاني</button></div>
+ <div class="card"><b>معلومات الحساسية</b>محفوظة في ملفك لتنبيهك عند أي دواء جديد قد يتعارض معها.</div>
+ <div class="card" id="log" style="display:none"><b>سجل المتابعة</b></div>
+</section>
+</main>
+<div id="toast"></div>
+<nav><button class="on" data-s="0">مسح</button><button data-s="1">الدواء</button><button data-s="2">التذكير</button><button data-s="3">الصيدلاني</button></nav>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function go(n){$$('.scr').forEach((e,i)=>e.classList.toggle('on',i==n));$$('nav button').forEach((b,i)=>b.classList.toggle('on',i==n));scrollTo(0,0)}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
+$$('nav button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
+$('#scanBtn').onclick=()=>{$('#scanMsg').textContent='جارٍ قراءة الكود…';setTimeout(()=>{$('#scanMsg').textContent='تم التعرف على الدواء ✓';setTimeout(()=>go(1),600)},900)};
+const L={ar:['طريقة الاستخدام والجرعة','كبسولة واحدة كل 8 ساعات بعد الطعام مع كوب ماء.','تحذيرات وتداخلات','لا يؤخذ مع بعض مميعات الدم. أخبر الصيدلاني عن أي حساسية.','مضاد حيوي — كبسولات 500 ملغ (مثال)'],
+en:['How to use and dose','One capsule every 8 hours after food, with a glass of water.','Warnings and interactions','Do not combine with some blood thinners. Tell your pharmacist about any allergy.','Antibiotic — 500 mg capsules (example)'],
+es:['Cómo usarlo y dosis','Una cápsula cada 8 horas después de comer, con un vaso de agua.','Advertencias e interacciones','No combinar con algunos anticoagulantes. Informe al farmacéutico de cualquier alergia.','Antibiótico — cápsulas de 500 mg (ejemplo)']};
+function lang(l){const d=L[l];$('#t1').textContent=d[0];$('#v1').textContent=d[1];$('#t2').textContent=d[4];$('#v2').textContent=d[1];$('#t3').textContent=d[2];$('#v3').textContent=d[3];
+ $('#t1').textContent=d[4];$('#v1').textContent='';$('#t2').textContent=d[0];document.documentElement.lang=l;$('#s1').dir=l=='ar'?'rtl':'ltr';$$('.chip').forEach(c=>c.classList.toggle('sel',c.dataset.l==l))}
+$$('.chip').forEach(c=>c.onclick=()=>lang(c.dataset.l));lang('ar');
+$('#vid').onclick=()=>toast('يُعرض هنا فيديو قصير يشرح طريقة الاستخدام الصحيحة');
+let on=false;$('#aud').onclick=()=>{on=!on;$('#aud').textContent=on?'⏸ جارٍ القراءة…':'🔊 قراءة صوتية';if(on)toast('تُقرأ المعلومات بصوت واضح للمريض')};
+const D=[{t:'الصباح — 8:00',d:true},{t:'بعد الظهر — 4:00',d:false},{t:'المساء — 12:00',d:false}];let left=4;
+function draw(){$('#doses').innerHTML='';D.forEach((x,i)=>{const e=document.createElement('div');e.className='card dose';e.innerHTML=`<span><b>${x.t}</b>${x.d?'تم أخذ الجرعة':'مجدولة'}</span>`;const b=document.createElement('button');b.style.width='auto';b.style.padding='8px 14px';if(x.d){e.insertAdjacentHTML('beforeend','<span class="dot d"></span>')}else{b.textContent='تأكيد';b.onclick=()=>{x.d=true;left=Math.max(0,left-1);draw();toast('تم تسجيل الجرعة')};e.appendChild(b)}$('#doses').appendChild(e);$('#doses').style.cssText='display:flex;flex-direction:column;gap:10px'});
+ const r=$('#refill');r.className='card'+(left<=3?' warn':'');r.innerHTML=`<b>تنبيه إعادة الشراء</b>المتبقي في العبوة: ${left} كبسولات${left<=3?' — حان وقت إعادة الشراء':''}`}
+draw();$('#missed').onclick=()=>toast('تنبيه: لم تؤكد جرعة الساعة 4:00، وتم إرسال إشعار للمرافق');
+function add(t){const l=$('#log');l.style.display='block';l.insertAdjacentHTML('beforeend','<div>• '+t+'</div>')}
+$('#yes').onclick=()=>{add('تم إبلاغ الصيدلاني بوجود أعراض جانبية');toast('تم إبلاغ الصيدلاني');};
+$('#no').onclick=()=>{add('لا توجد أعراض جانبية اليوم');toast('شكرًا، تم تسجيل حالتك');};
+</script></body></html>
